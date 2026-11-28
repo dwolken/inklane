@@ -221,6 +221,33 @@ try {
     assert.equal(await page.locator("#demo-bold").getAttribute("aria-pressed"), "true");
     await page.locator("[data-reset=text]").click();
     assert.equal(await page.locator("#demo-object").getAttribute("style"), null);
+    await page.locator(".connect-demo").scrollIntoViewIfNeeded();
+    const arrow = page.locator("#connect-arrow");
+    const initialArrow = await arrow.getAttribute("d");
+    const noteHome = await page.locator("#connect-note").evaluate(n => [n.offsetLeft, n.offsetTop]);
+    assert.match(initialArrow, /^M[\d.]+ [\d.]+L[\d.]+ [\d.]+$/, "the connector is drawn on load");
+    assert.match(await page.locator("#connect-head").getAttribute("d"), /^M[\d.]+ [\d.]+L[\d.]+ [\d.]+L[\d.]+ [\d.]+$/);
+    const dotBox = await page.locator("#connect-dot").boundingBox();
+    const noteLeftBefore = await page.locator("#connect-note").evaluate(n => n.offsetLeft);
+    await page.mouse.move(dotBox.x+dotBox.width/2, dotBox.y+dotBox.height/2);
+    await page.mouse.down();
+    await page.mouse.move(dotBox.x+dotBox.width/2-40, dotBox.y+dotBox.height/2-30, {steps:6});
+    await page.mouse.up();
+    assert.equal(await page.locator("#connect-note").evaluate(n => n.offsetLeft), noteLeftBefore);
+    const draggedArrow = await arrow.getAttribute("d");
+    assert.notEqual(draggedArrow, initialArrow, "the arrow follows the dragged marker");
+    const [arrowX, arrowY] = draggedArrow.match(/L([\d.]+) ([\d.]+)/).slice(1).map(Number);
+    const dotAfter = await page.locator("#connect-dot").boundingBox();
+    const stageBox = await page.locator(".connect-demo").boundingBox();
+    assert.ok(Math.abs(arrowX-(dotAfter.x-stageBox.x)) < dotAfter.width
+      && Math.abs(arrowY-(dotAfter.y-stageBox.y)) < dotAfter.height,
+      "the arrow tip stays attached to the marker edge");
+    await page.locator("#connect-note").press("ArrowDown");
+    assert.notEqual(await arrow.getAttribute("d"), draggedArrow, "arrow keys move the note and the arrow");
+    await page.locator("[data-reset=connect]").click();
+    assert.deepEqual(await page.locator("#connect-note").evaluate(n => [n.offsetLeft, n.offsetTop]), noteHome,
+      "reset restores both shapes and the connector");
+    assert.equal(await arrow.getAttribute("d"), initialArrow, "reset restores the connector");
     await page.locator("#demo-ink").scrollIntoViewIfNeeded();
     const demoCanvas = await page.locator("#demo-ink").boundingBox();
     await page.mouse.move(demoCanvas.x+50,demoCanvas.y+50);await page.mouse.down();

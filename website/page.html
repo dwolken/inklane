@@ -75,6 +75,16 @@
         <div class="experiment-copy"><h3>$edit_heading</h3><p>$edit_body</p><div class="demo-controls"><button type="button" id="demo-bold" aria-pressed="false">$demo_bold</button><button type="button" data-reset="text">$demo_reset</button></div></div>
         <div class="mini-stage paper-demo" data-station="text"><div id="demo-object" class="demo-object"><button id="demo-move" type="button" aria-label="$demo_move" title="$demo_move">⠿</button><textarea id="demo-text" aria-label="$edit_label" rows="3">$demo_label</textarea><button id="demo-resize" type="button" aria-label="$demo_resize" title="$demo_resize">↘</button></div><span class="mini-caption">$edit_caption</span></div>
       </article>
+      <article class="experiment reverse">
+        <div class="experiment-copy"><h3>$connect_heading</h3><p>$connect_body</p><button type="button" class="text-button" data-reset="connect">$demo_reset</button></div>
+        <div class="mini-stage connect-demo" data-station="connect" role="group" aria-label="$connect_label">
+          <svg class="connect-plant" viewBox="0 0 600 300" aria-hidden="true"><path d="M300 292V150M300 214q-46-6-60-44 42 2 60 26M300 186q40-4 52-38-36 2-52 22"/><path d="M300 150q-14-30-46-34M300 150q14-30 46-34M300 150q-26-20-30-52M300 150q26-20 30-52M300 150q-30-6-52 12M300 150q30-6 52 12"/><circle cx="300" cy="140" r="26"/></svg>
+          <svg class="connect-link" aria-hidden="true"><path id="connect-arrow"/><path id="connect-head"/></svg>
+          <button id="connect-note" class="connect-note" type="button">$connect_note</button>
+          <button id="connect-dot" class="connect-dot" type="button" aria-label="$connect_marker"></button>
+          <span class="mini-caption">$connect_caption</span>
+        </div>
+      </article>
       <div class="demo-next"><p>$demo_ephemeral</p><a class="button solid" href="${base}editor/?lang=$lang">$open_editor $arrow_icon</a></div>
     </section>
     <section class="studio wrap" id="workspace" aria-label="$sample_heading">
