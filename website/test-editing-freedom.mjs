@@ -221,7 +221,86 @@ export async function verifyEditingFreedom(browser, base, output) {
     await page.keyboard.press("Control+z");
     assert.equal(await page.locator("[data-shape]").count(), 3);
     await click("close-properties");
+    await tool("pen");
+    await drag(0.03, 0.66, 0.12, 0.78);
+    const inkBox = (s) => {
+      const xs = s.points.map((p) => p.x),
+        ys = s.points.map((p) => p.y);
+      return [
+        Math.min(...xs),
+        Math.min(...ys),
+        Math.max(...xs),
+        Math.max(...ys),
+      ];
+    };
+    let inkSaved = await download("ink-before.inklane");
+    const beforeInk = inkBox(inkSaved.document.pages[0].ink.at(-1));
+    const beforeInkWidth = inkSaved.document.pages[0].ink.at(-1).width;
+    await tool("select");
+    // Earlier steps scroll the workspace; bring the stroke into view first.
+    // New notebook pages are A4 portrait (793.7pt), and point() ratios use width.
+    const mx = (beforeInk[0] + beforeInk[2]) / 2 / 793.7007874015749,
+      my = (beforeInk[1] + beforeInk[3]) / 2 / 793.7007874015749;
+    await page.evaluate(
+      ([fx, fy]) => {
+        const vp = document.querySelector("#viewport"),
+          rect = document.querySelector("#sheet").getBoundingClientRect();
+        vp.scrollTop += rect.top + fy * rect.width - vp.clientHeight / 2;
+        vp.scrollLeft += rect.left + fx * rect.width - vp.clientWidth / 2;
+      },
+      [mx, my],
+    );
+    const strokeMid = await point(mx, my);
+    await page.mouse.click(strokeMid.x, strokeMid.y);
+    assert.equal(
+      await page.locator(".resize-handle").count(),
+      8,
+      "A selected stroke shows resize handles",
+    );
+    const inkHandle = await page
+      .locator('.resize-handle[data-resize="se"]')
+      .boundingBox();
+    await page.mouse.move(
+      inkHandle.x + inkHandle.width / 2,
+      inkHandle.y + inkHandle.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      inkHandle.x + inkHandle.width / 2 + 120,
+      inkHandle.y + inkHandle.height / 2 + 90,
+      { steps: 6 },
+    );
+    await page.mouse.up();
+    inkSaved = await download("ink-after.inklane");
+    const afterInk = inkBox(inkSaved.document.pages[0].ink.at(-1));
+    assert.ok(
+      afterInk[2] - beforeInk[2] > 60 && afterInk[3] - beforeInk[3] > 40,
+      "Resizing scales the stroke points outward",
+    );
+    assert.ok(
+      afterInk[0] <= beforeInk[0] + 1 && afterInk[1] <= beforeInk[1] + 1,
+      "Resizing keeps the opposite corner anchored",
+    );
+    assert.ok(
+      inkSaved.document.pages[0].ink.at(-1).width > beforeInkWidth,
+      "Resizing scales the stroke width too",
+    );
+    await page.keyboard.press("Control+z");
+    inkSaved = await download("ink-undone.inklane");
+    const undoneInk = inkBox(inkSaved.document.pages[0].ink.at(-1));
+    assert.ok(
+      Math.abs(undoneInk[2] - beforeInk[2]) < 2 &&
+        Math.abs(undoneInk[3] - beforeInk[3]) < 2,
+      "Undo restores the stroke geometry",
+    );
     await tool("note");
+    // Return the sheet to the top-left so later ratio-based taps behave as before.
+    await page.evaluate(
+      () => (
+        (document.querySelector("#viewport").scrollTop = 0),
+        (document.querySelector("#viewport").scrollLeft = 0)
+      ),
+    );
     await tap(0.8, 0.4);
     await page
       .locator("#note-body")

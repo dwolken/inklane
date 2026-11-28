@@ -1162,7 +1162,10 @@ function cancelGesture() {
     sheet.releasePointerCapture(g.pointer);
   g.preview?.remove();
   g.previewRoot?.remove();
-  if (g.el) g.el.style.translate = "";
+  if (g.el) {
+    g.el.style.translate = "";
+    if (g.original?.points) g.el.removeAttribute("transform");
+  }
 }
 function startGesture(e) {
   if (
@@ -1317,13 +1320,27 @@ function moveGesture(e) {
     viewport.scrollTop = g.top - dy;
   }
   if (g.mode === "resize") {
-    g.resized = resized(g.original, g.handle, dx / zoom, dy / zoom);
-    if (g.el && !g.original.isNote) {
-      if (find(g.id)?.group === "shapes") {
-        const visual = shapeVisual(g.resized, page());
-        g.el.replaceChildren(...visual.childNodes);
-        g.el.setAttribute("transform", visual.getAttribute("transform") || "");
-      } else place(g.el, g.resized);
+    if (g.original.points) {
+      // A selected stroke scales as a whole; handles map its padded bounds.
+      g.resized = resizeInk(g.original, g.handle, dx / zoom, dy / zoom);
+      const a = strokeContent(g.original),
+        b = strokeContent(g.resized),
+        sx = b.width / a.width,
+        sy = b.height / a.height;
+      if (g.el)
+        g.el.setAttribute(
+          "transform",
+          `translate(${b.x - a.x * sx} ${b.y - a.y * sy}) scale(${sx} ${sy})`,
+        );
+    } else {
+      g.resized = resized(g.original, g.handle, dx / zoom, dy / zoom);
+      if (g.el && !g.original.isNote) {
+        if (find(g.id)?.group === "shapes") {
+          const visual = shapeVisual(g.resized, page());
+          g.el.replaceChildren(...visual.childNodes);
+          g.el.setAttribute("transform", visual.getAttribute("transform") || "");
+        } else place(g.el, g.resized);
+      }
     }
   }
   if (g.mode === "shape") {
@@ -2580,15 +2597,8 @@ function svgObject(visual, item) {
 }
 function renderHandles() {
   const sel = current();
-  if (
-    !sel ||
-    sel.group === "ink" ||
-    sel.obj.isNote ||
-    draft ||
-    selectedObjects().length > 1
-  )
-    return;
-  const o = movementBase(sel.obj);
+  if (!sel || sel.obj.isNote || draft || selectedObjects().length > 1) return;
+  const o = sel.group === "ink" ? strokeBox(sel.obj) : movementBase(sel.obj);
   for (const [key, rx, ry] of [
     ["nw", 0, 0],
     ["n", 0.5, 0],
@@ -2618,8 +2628,57 @@ function renderHandles() {
     objects.append(handle);
   }
 }
-function resized(original, handle, dx, dy) {
-  const angle = ((original.rotation || 0) * Math.PI) / 180,
+function strokeContent(stroke) {
+  let left = Infinity,
+    right = -Infinity,
+    top = Infinity,
+    bottom = -Infinity;
+  for (const p of stroke.points) {
+    left = Math.min(left, p.x);
+    right = Math.max(right, p.x);
+    top = Math.min(top, p.y);
+    bottom = Math.max(bottom, p.y);
+  }
+  return {
+    x: left,
+    y: top,
+    width: Math.max(1, right - left),
+    height: Math.max(1, bottom - top),
+  };
+}
+function strokeBox(stroke) {
+  const c = strokeContent(stroke),
+    pad = (stroke.width || 1) / 2 + 1;
+  return {
+    id: stroke.id,
+    x: c.x - pad,
+    y: c.y - pad,
+    width: c.width + pad * 2,
+    height: c.height + pad * 2,
+    rotation: 0,
+  };
+}
+function resizeInk(stroke, handle, dx, dy) {
+  const c = strokeContent(stroke),
+    box = strokeBox(stroke),
+    next = resized(box, handle, dx, dy),
+    sx = next.width / box.width,
+    sy = next.height / box.height,
+    scale = Math.sqrt(sx * sy),
+    // Padding must not scale: map the content, keep the halo constant.
+    ox = next.x + box.x - c.x,
+    oy = next.y + box.y - c.y;
+  return {
+    ...stroke,
+    width: Math.min(1000, Math.max(0.2, stroke.width * scale)),
+    points: stroke.points.map((p) => ({
+      ...p,
+      x: Math.max(0, Math.min(page().width - 1, ox + (p.x - c.x) * sx)),
+      y: Math.max(0, Math.min(page().height - 1, oy + (p.y - c.y) * sy)),
+    })),
+  };
+}
+function resized(original, handle, dx, dy) {  const angle = ((original.rotation || 0) * Math.PI) / 180,
     c = Math.cos(angle),
     s = Math.sin(angle);
   [dx, dy] = [dx * c + dy * s, -dx * s + dy * c];
