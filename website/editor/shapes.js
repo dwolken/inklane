@@ -59,6 +59,11 @@ export function shapeVisual(shape, page) {
       points: `${x + w / 2},${y} ${x + w},${y + h / 2} ${x + w / 2},${y + h} ${x},${y + h / 2}`,
       ...style,
     });
+  else if (shape.kind === "Triangle")
+    add("polygon", {
+      points: `${x + w / 2},${y} ${x + w},${y + h} ${x},${y + h}`,
+      ...style,
+    });
   else if (["Line", "Arrow"].includes(shape.kind)) {
     const [a, b] = shapeEndpoints(shape, page);
     add("path", { d: `M${a.x} ${a.y}L${b.x} ${b.y}`, ...style, fill: "none" });

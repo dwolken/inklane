@@ -39,13 +39,32 @@ const sheet = $("#sheet"),
   marks = $("#marks"),
   objects = $("#objects"),
   card = $("#card");
-const toolNames = ["select", "pen", "text", "note", "shape", "pan"];
+const shapeTools = ["rectangle", "ellipse", "diamond", "triangle", "line", "arrow"];
+const toolNames = [
+  "select",
+  "pen",
+  "highlighter",
+  "eraser",
+  "text",
+  "note",
+  ...shapeTools,
+  "pan",
+];
 const icons = {
-  shape: "M3 4h11v11H3z M12 17a5 5 0 1 0 6-6",
   select: "M4 3l15 10-7 1-3 7z",
   pen: "M4 20l2-6L17 3l4 4L10 18z M14 6l4 4",
+  highlighter:
+    "M4 20h9l-1.5-4L17 7l-4-4L4 12z M13 16l4 4 M15 3l4 4",
+  eraser:
+    "M8 20H20 M4 14l9-9 7 7-7 7H9z M9 20h11",
   text: "M4 8V4h16v4 M12 4v16 M8 20h8",
   note: "M4 4h16v11l-6 6H4z M14 21v-6h6 M8 9h8",
+  rectangle: "M4 5h16v14H4z",
+  ellipse: "M12 4a8 7 0 1 0 .01 0z",
+  diamond: "M12 3l9 9-9 9-9-9z",
+  triangle: "M12 4l10 16H2z",
+  line: "M5 19L19 5",
+  arrow: "M5 19L19 5 M12 5h7v7",
   pan: "M6 13V7q0-3 3-2v6-7q1-3 3 0v7-6q2-3 3 0v7-4q2-3 3 0v8q0 5-5 5h-2q-3 0-5-3l-4-5q1-3 4 0z",
 };
 for (const tool of toolNames) {
@@ -230,7 +249,8 @@ function updateStatus() {
     );
   sheet.dataset.tool = tool;
   properties?.update();
-  $("#pen-properties").hidden = !active || tool !== "pen" || Boolean(selection);
+  $("#pen-properties").hidden =
+    !active || (tool !== "pen" && tool !== "highlighter") || Boolean(selection);
 }
 function setTool(next) {
   if (busy) return;
@@ -1125,6 +1145,8 @@ function startGesture(e) {
     id = e.target.closest("[data-id]")?.dataset.id;
   flush();
   let mode = e.target.dataset.resize ? "resize" : tool;
+  if (shapeTools.includes(mode)) mode = "shape";
+  else if (mode === "highlighter") mode = "pen";
   if (e.button === 1 || tool === "pan") mode = "pan";
   else if (mode !== "resize" && id && find(id)?.obj.isNote) mode = "object";
   else if (
@@ -1194,7 +1216,7 @@ function startGesture(e) {
       endId: null,
       flipX: false,
       flipY: false,
-      ...properties.defaults(),
+      ...properties.defaults(mode),
     };
     if (["Line", "Arrow"].includes(g.shape.kind))
       g.shape.startId = nodeAt(p)?.id || null;
@@ -1217,6 +1239,10 @@ function startGesture(e) {
     g.el = [...sheet.querySelectorAll("[data-id]")].find(
       (el) => el.dataset.id === id,
     );
+  } else if (mode === "eraser") {
+    setNoteOpen(null);
+    g.erasers = new Set();
+    eraseAt(p, g.erasers);
   } else if (mode === "pen") {
     setNoteOpen(null);
     selected = null;
@@ -1228,11 +1254,12 @@ function startGesture(e) {
       message("size", true);
       return;
     }
+    const highlight = tool === "highlighter";
     g.stroke = {
       id: crypto.randomUUID(),
-      color: $("#ink-color").value,
-      opacity: properties.defaults().opacity,
-      width: Math.min(1000, Math.max(0.2, Number($("#ink-size").value) / zoom)),
+      color: (highlight ? $("#highlighter-color") : $("#ink-color")).value,
+      opacity: properties.defaults(tool).opacity,
+      width: Math.min(1000, Math.max(0.2, Number($(highlight ? "#highlighter-size" : "#ink-size").value) / zoom)),
       points: [p],
     };
     g.preview = document.createElementNS(svgNS, "polyline");
@@ -1282,6 +1309,15 @@ function moveGesture(e) {
     const scale = g.el.namespaceURI === svgNS ? zoom : 1;
     g.el.style.translate = `${dx / scale}px ${dy / scale}px`;
   }
+  if (g.mode === "eraser") {
+    const events = e.getCoalescedEvents?.();
+    const samples = events?.length ? events : [e];
+    let hit = false;
+    for (const event of samples) {
+      hit ||= eraseAt(point(event), g.erasers);
+    }
+    if (hit) render();
+  }
   if (g.mode === "pen") {
     const events = e.getCoalescedEvents?.();
     const samples = events?.length ? events : [e];
@@ -1328,6 +1364,13 @@ function endGesture(e) {
     change("shapes", page().shapes.length, null, g.shape);
     selected = g.shape.id;
     tool = "select";
+    render();
+  }
+  if (g.mode === "eraser" && g.erasers.size) {
+    const ids = [...g.erasers];
+    mutatePage((p) => {
+      p.ink = p.ink.filter((o) => !ids.includes(o.id));
+    });
     render();
   }
   if (g.mode === "pen") {
@@ -1508,6 +1551,7 @@ $("#shortcuts").onclick = () => {
   closeMenu();
   $("#help").showModal();
 };
+document.addEventListener("inklane-language", updateStatus);
 $("#language").onclick = () => {
   closeMenu();
   switchLanguage();
@@ -2579,6 +2623,20 @@ function nodeAt(p) {
         p.y <= o.y + o.height,
     );
 }
+function eraseAt(p, removed) {
+  const tolerance = 8 / zoom;
+  for (const stroke of [...page().ink].reverse()) {
+    if (removed.has(stroke.id)) continue;
+    const width = Math.max(tolerance, stroke.width * 0.6);
+    for (const point of stroke.points) {
+      if (Math.hypot(point.x - p.x, point.y - p.y) <= width) {
+        removed.add(stroke.id);
+        break;
+      }
+    }
+  }
+  return removed.size > 0;
+}
 function groupSelection(group) {
   if (!current() || (group && selectedObjects().length < 2)) return;
   const groupId = group ? crypto.randomUUID() : "";
@@ -2725,28 +2783,103 @@ function readElements() {
     return [];
   }
 }
+function elementPreview(entry) {
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 96 54");
+  svg.setAttribute("aria-hidden", "true");
+  let left = Infinity,
+    top = Infinity,
+    right = -Infinity,
+    bottom = -Infinity;
+  for (const o of entry.objects) {
+    const w = o.width ?? o.points?.length * 2 ?? 40,
+      h = o.height ?? 30;
+    left = Math.min(left, o.x ?? 0);
+    top = Math.min(top, o.y ?? 0);
+    right = Math.max(right, (o.x ?? 0) + w);
+    bottom = Math.max(bottom, (o.y ?? 0) + h);
+  }
+  if (!isFinite(left)) {
+    left = top = 0;
+    right = bottom = 1;
+  }
+  const scale = Math.min(84 / Math.max(1, right - left), 42 / Math.max(1, bottom - top), 3);
+  const shiftX = (96 - (right - left) * scale) / 2 - left * scale,
+    shiftY = (54 - (bottom - top) * scale) / 2 - top * scale;
+  for (const o of entry.objects) {
+    if (o.kind && o.x != null) {
+      const visual = shapeVisual(
+        { ...o, x: (o.x ?? 0) * scale + shiftX, y: (o.y ?? 0) * scale + shiftY, width: Math.max(1, (o.width ?? 40) * scale), height: Math.max(1, (o.height ?? 30) * scale), strokeWidth: Math.max(1, (o.strokeWidth ?? 2) * scale / 2) },
+        { shapes: entry.objects },
+      );
+      svg.append(visual);
+    } else if (o.points?.length > 1) {
+      const line = document.createElementNS(svgNS, "polyline");
+      line.setAttribute("points", o.points.map((p) => `${p.x * scale + shiftX},${p.y * scale + shiftY}`).join(" "));
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", o.color || "#6447B0");
+      line.setAttribute("stroke-width", Math.max(1, (o.width ?? 3) * scale / 2));
+      line.setAttribute("stroke-linecap", "round");
+      svg.append(line);
+    } else if (o.text != null || o.isNote) {
+      const box = document.createElementNS(svgNS, "rect");
+      box.setAttribute("x", (o.x ?? 0) * scale + shiftX);
+      box.setAttribute("y", (o.y ?? 0) * scale + shiftY);
+      box.setAttribute("width", Math.max(6, (o.width ?? 40) * scale));
+      box.setAttribute("height", Math.max(5, (o.height ?? 20) * scale));
+      box.setAttribute("rx", 3);
+      box.setAttribute("fill", o.isNote ? "#ffe1a4" : "none");
+      box.setAttribute("stroke", o.color || "#6447B0");
+      svg.append(box);
+    } else if (o.pngData) {
+      const img = document.createElementNS(svgNS, "image");
+      img.setAttribute("x", (o.x ?? 0) * scale + shiftX);
+      img.setAttribute("y", (o.y ?? 0) * scale + shiftY);
+      img.setAttribute("width", Math.max(6, (o.width ?? 40) * scale));
+      img.setAttribute("height", Math.max(5, (o.height ?? 30) * scale));
+      img.setAttribute("href", "data:image/png;base64," + o.pngData);
+      svg.append(img);
+    }
+  }
+  return svg;
+}
 function saveElement() {
   if (!current()) return;
   flush();
-  const name = prompt(t("elementName"));
-  if (!name?.trim()) return;
-  const category = prompt(t("elementCategory"), "") ?? "";
-  const entries = readElements(),
-    entry = {
-      id: crypto.randomUUID(),
-      name: name.trim().slice(0, 100),
-      category: category.trim().slice(0, 100),
-      objects: selectedRecords(),
-    };
-  try {
-    localStorage.setItem(
-      "inklane.elements",
-      JSON.stringify([...entries, entry]),
-    );
-    message("elementSaved");
-  } catch {
-    message("elementStorage", true);
-  }
+  const form = document.createElement("form");
+  form.className = "element-form";
+  form.innerHTML = `<label><span data-i="elementName"></span><input id="element-name" maxlength="100" required></label>
+    <label><span data-i="elementCategory"></span><input id="element-category" maxlength="100"></label>`;
+  const dialog = document.createElement("dialog");
+  dialog.id = "element-save";
+  dialog.append(form);
+  form.innerHTML += `<div class="dialog-actions"><button type="button" data-i="cancel"></button><button type="submit" data-i="saveElement"></button></div>`;
+  document.body.append(dialog);
+  translate();
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const name = $("#element-name").value.trim().slice(0, 100),
+      category = $("#element-category").value.trim().slice(0, 100);
+    if (!name) return;
+    const entries = readElements(),
+      entry = {
+        id: crypto.randomUUID(),
+        name,
+        category,
+        objects: selectedRecords(),
+      };
+    try {
+      localStorage.setItem("inklane.elements", JSON.stringify([...entries, entry]));
+      message("elementSaved");
+    } catch {
+      message("elementStorage", true);
+      return;
+    }
+    dialog.close();
+  };
+  form.querySelector('[type="button"]').onclick = () => dialog.close();
+  $("#element-name").focus();
+  dialog.showModal();
 }
 function showElements() {
   let dialog = $("#element-library");
@@ -2759,59 +2892,146 @@ function showElements() {
   const heading = document.createElement("h2");
   heading.textContent = t("elements");
   dialog.append(heading);
-  const entries = readElements().sort((a, b) =>
-    (a.category + a.name).localeCompare(b.category + b.name),
-  );
-  if (!entries.length) {
-    const p = document.createElement("p");
-    p.textContent = t("noElements");
-    dialog.append(p);
-  }
-  for (const entry of entries) {
-    const row = document.createElement("div");
-    row.className = "element-row";
-    const insert = document.createElement("button");
-    insert.textContent = [entry.category, entry.name]
-      .filter(Boolean)
-      .join(" / ");
-    insert.onclick = () => {
-      dialog.close();
-      insertObjects(entry.objects, true);
-    };
-    const rename = document.createElement("button");
-    rename.textContent = t("renameElement");
-    rename.onclick = () => {
-      const name = prompt(t("elementName"), entry.name);
-      if (!name?.trim()) return;
-      entry.name = name.trim().slice(0, 100);
-      try {
-        localStorage.setItem("inklane.elements", JSON.stringify(entries));
-        showElements();
-      } catch {
-        message("elementStorage", true);
-      }
-    };
-    const remove = document.createElement("button");
-    remove.textContent = "×";
-    remove.setAttribute("aria-label", t("remove"));
-    remove.onclick = () => {
-      try {
-        localStorage.setItem(
-          "inklane.elements",
-          JSON.stringify(entries.filter((e) => e.id !== entry.id)),
-        );
-        showElements();
-      } catch {
-        message("elementStorage", true);
-      }
-    };
-    row.append(insert, rename, remove);
-    dialog.append(row);
-  }
+  const toolbar = document.createElement("div");
+  toolbar.className = "element-toolbar";
+  const search = document.createElement("input");
+  search.id = "element-search";
+  search.type = "search";
+  search.placeholder = t("elementSearch");
+  search.setAttribute("aria-label", t("elementSearch"));
+  const exportButton = document.createElement("button");
+  exportButton.textContent = t("exportElements");
+  const importButton = document.createElement("button");
+  importButton.textContent = t("importElements");
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = ".json,application/json";
+  fileInput.hidden = true;
+  toolbar.append(search, exportButton, importButton, fileInput);
+  dialog.append(toolbar);
+  const list = document.createElement("div");
+  list.className = "element-list";
+  dialog.append(list);
   const close = document.createElement("button");
   close.textContent = t("done");
   close.onclick = () => dialog.close();
   dialog.append(close);
+  const persist = (entries) => {
+    try {
+      localStorage.setItem("inklane.elements", JSON.stringify(entries));
+      return true;
+    } catch {
+      message("elementStorage", true);
+      return false;
+    }
+  };
+  const render = () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    const entries = readElements()
+      .filter(
+        (e) =>
+          !query ||
+          (e.category + " " + e.name).toLocaleLowerCase().includes(query),
+      )
+      .sort((a, b) => (a.category + a.name).localeCompare(b.category + b.name));
+    list.replaceChildren();
+    if (!entries.length) {
+      const p = document.createElement("p");
+      p.textContent = t(readElements().length ? "noElementMatches" : "noElements");
+      list.append(p);
+      return;
+    }
+    for (const entry of entries) {
+      const row = document.createElement("div");
+      row.className = "element-row";
+      const preview = elementPreview(entry);
+      const name = document.createElement("span");
+      name.className = "element-name";
+      name.textContent = [entry.category, entry.name]
+        .filter(Boolean)
+        .join(" / ");
+      name.title = entry.name;
+      const insert = document.createElement("button");
+      insert.textContent = t("insertElement");
+      insert.onclick = () => {
+        dialog.close();
+        insertObjects(entry.objects, true);
+      };
+      const rename = document.createElement("button");
+      rename.textContent = t("renameElement");
+      rename.onclick = () => {
+        const nameInput = document.createElement("input");
+        nameInput.value = entry.name;
+        nameInput.maxLength = 100;
+        name.replaceWith(nameInput);
+        nameInput.focus();
+        nameInput.select();
+        const commit = () => {
+          if (nameInput.value.trim() && nameInput !== name) {
+            entry.name = nameInput.value.trim().slice(0, 100);
+            persist(readElements());
+          }
+          render();
+        };
+        nameInput.onblur = commit;
+        nameInput.onkeydown = (e) => {
+          if (e.key === "Enter") nameInput.blur();
+          if (e.key === "Escape") render();
+        };
+      };
+      const remove = document.createElement("button");
+      remove.textContent = "×";
+      remove.className = "icon";
+      remove.setAttribute("aria-label", t("remove"));
+      remove.onclick = () => {
+        persist(
+          readElements().filter((e) => e.id !== entry.id),
+        );
+        render();
+      };
+      row.append(preview, name, insert, rename, remove);
+      list.append(row);
+    }
+  };
+  search.oninput = render;
+  exportButton.onclick = () => {
+    const entries = readElements();
+    if (!entries.length) return message("noElements", true);
+    const blob = new Blob([JSON.stringify(entries, null, 2)], {
+      type: "application/json",
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "inklane-elements.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  };
+  importButton.onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = "";
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!Array.isArray(parsed)) throw new Error();
+      const entries = readElements();
+      for (const entry of parsed) {
+        if (!entry?.id || !entry?.name || !Array.isArray(entry.objects)) continue;
+        if (!entries.some((e) => e.id === entry.id))
+          entries.push({
+            id: entry.id,
+            name: String(entry.name).slice(0, 100),
+            category: String(entry.category ?? "").slice(0, 100),
+            objects: entry.objects,
+          });
+      }
+      persist(entries);
+      render();
+    } catch {
+      message("invalid", true);
+    }
+  };
+  render();
   if (!dialog.open) dialog.showModal();
 }
 $("#note-read").onclick = () => {

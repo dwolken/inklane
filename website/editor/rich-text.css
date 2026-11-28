@@ -285,6 +285,38 @@
   padding: 0;
   color: #916930;
 }
+#element-library {
+  max-width: min(520px, 92vw);
+}
+.element-toolbar {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.element-toolbar input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.element-toolbar button {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 9px;
+  background: var(--paper);
+  color: var(--fg);
+  cursor: pointer;
+}
+.element-list {
+  max-height: min(46vh, 380px);
+  overflow: auto;
+  margin-top: 4px;
+}
 .element-row {
   display: flex;
   align-items: center;
@@ -292,9 +324,47 @@
   border-top: 1px solid var(--line);
   padding: 8px 0;
 }
-.element-row button:first-child {
+.element-row svg {
+  width: 64px;
+  height: 36px;
+  flex: none;
+  background: #f4f2f8;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.element-name {
   flex: 1;
-  justify-content: start;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.element-row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 6px;
+}
+.element-form label {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.element-form input {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
 }
 .object-selected {
   filter: drop-shadow(0 0 2px white) drop-shadow(0 0 2px #61429a);

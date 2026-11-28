@@ -142,23 +142,19 @@ export async function verifyEditingFreedom(browser, base, output) {
     await input("object-height", 350);
     await input("object-width", 420);
     await click("close-properties");
-    await tool("shape");
+    await tool("rectangle");
     await drag(0.15, 0.65, 0.35, 0.78);
     await click("properties");
     await input("shape-label", "Source");
     await page.locator("#shape-fill").fill("#eab308");
     await page.locator("#shape-fill").dispatchEvent("change");
     await click("close-properties");
-    await tool("shape");
+    await tool("ellipse");
     await drag(0.53, 0.65, 0.73, 0.78);
     await click("properties");
     await input("shape-label", "Result");
-    await page.locator("#shape-kind").selectOption("Ellipse");
     await click("close-properties");
-    await tool("shape");
-    await click("properties");
-    await page.locator("#shape-kind").selectOption("Arrow");
-    await click("close-properties");
+    await tool("arrow");
     await drag(0.25, 0.71, 0.63, 0.71);
     let saved = await download("editing-before.inklane");
     let shapes = saved.document.pages[0].shapes;
@@ -199,11 +195,11 @@ export async function verifyEditingFreedom(browser, base, output) {
     assert.equal(text.text, markdown);
     await page.keyboard.press("Control+a");
     await click("properties");
-    const answers = ["Review component", "Examples"];
-    const answer = (d) => d.accept(answers.shift());
-    page.on("dialog", answer);
     await click("save-element");
-    page.off("dialog", answer);
+    await page.locator("#element-name").fill("Review component");
+    await page.locator("#element-category").fill("Examples");
+    await page.locator("#element-save button[type=submit]").click();
+    await page.waitForFunction(() => !document.querySelector("#element-save")?.open);
     await click("close-properties");
     assert.equal(
       await page.evaluate(

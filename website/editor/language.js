@@ -37,12 +37,13 @@ const labels = {
   properties: ["Properties", "Eigenschaften"],
   shape: ["Shape", "Form"],
   shapeHint: [
-    "Drag to draw a shape. Choose its kind in Properties.",
-    "Ziehen Sie eine Form auf. Den Typ wählen Sie in Eigenschaften.",
+    "Drag to draw a shape.",
+    "Ziehen Sie eine Form auf.",
   ],
   rectangle: ["Rectangle", "Rechteck"],
   ellipse: ["Ellipse", "Ellipse"],
   diamond: ["Diamond", "Raute"],
+  triangle: ["Triangle", "Dreieck"],
   line: ["Line", "Linie"],
   arrow: ["Arrow", "Pfeil"],
   color: ["Color", "Farbe"],
@@ -112,7 +113,15 @@ const labels = {
     "Select objects, then choose Save as element to use them in other documents.",
     "Wählen Sie Objekte und dann Als Element speichern, um sie in anderen Dokumenten zu verwenden.",
   ],
+  noElementMatches: [
+    "No saved element matches the search.",
+    "Kein gespeichertes Element entspricht der Suche.",
+  ],
   renameElement: ["Rename", "Umbenennen"],
+  insertElement: ["Insert", "Einfügen"],
+  exportElements: ["Export", "Exportieren"],
+  importElements: ["Import", "Importieren"],
+  elementSearch: ["Search saved elements…", "Gespeicherte Elemente suchen …"],
 
   rename: ["Rename notebook…", "Notizbuch umbenennen …"],
   moveBack: ["Move earlier", "Nach vorne verschieben"],
@@ -314,12 +323,34 @@ const labels = {
     "Zum Verschieben oder Bearbeiten eine Markierung auswählen.",
   ],
   penHint: ["Draw on the page.", "Auf der Seite zeichnen."],
+  highlighterHint: [
+    "Highlight text or details with a translucent stroke.",
+    "Text oder Details mit einem durchscheinenden Strich hervorheben.",
+  ],
+  eraserHint: [
+    "Drag over ink strokes to erase them. Undo restores the strokes.",
+    "Über Tintenstriche ziehen, um sie zu löschen. Rückgängig stellt sie wieder her.",
+  ],
+  rectangleHint: ["Drag to draw a rectangle.", "Ziehen Sie ein Rechteck auf."],
+  ellipseHint: ["Drag to draw an ellipse.", "Ziehen Sie eine Ellipse auf."],
+  diamondHint: ["Drag to draw a diamond.", "Ziehen Sie eine Raute auf."],
+  triangleHint: ["Drag to draw a triangle.", "Ziehen Sie ein Dreieck auf."],
+  lineHint: [
+    "Drag to draw a line. Start or end on a shape to connect it.",
+    "Ziehen Sie eine Linie auf. Beginnen oder enden Sie an einer Form, um sie zu verbinden.",
+  ],
+  arrowHint: [
+    "Drag to draw an arrow. Start or end on a shape to connect it.",
+    "Ziehen Sie einen Pfeil auf. Beginnen oder enden Sie an einer Form, um sie zu verbinden.",
+  ],
   textHint: ["Click to place text.", "Klicken, um Text einzufügen."],
   noteHint: [
     "Click a detail to anchor a note.",
     "Für eine verankerte Notiz auf ein Detail klicken.",
   ],
   panHint: ["Drag to pan.", "Ziehen, um die Ansicht zu verschieben."],
+  highlighterColor: ["Highlighter color", "Markerfarbe"],
+  highlighterSize: ["Highlighter size", "Markerstärke"],
   discard: [
     "Discard unsaved changes and open the selected file?",
     "Ungespeicherte Änderungen verwerfen und die ausgewählte Datei öffnen?",
@@ -411,6 +442,7 @@ export function translate() {
     language === "de" ? "English" : "Deutsch";
   document.querySelector("#note-body").placeholder = t("bodyPlaceholder");
   document.querySelector(".brand").href = language === "de" ? "../de/" : "../";
+  document.dispatchEvent(new CustomEvent("inklane-language"));
 }
 export function switchLanguage() {
   language = language === "de" ? "en" : "de";

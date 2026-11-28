@@ -1,5 +1,15 @@
 import { t, translate } from "./language.js";
 
+const shapeTools = ["rectangle", "ellipse", "diamond", "triangle", "line", "arrow"];
+const toolToKind = {
+  rectangle: "Rectangle",
+  ellipse: "Ellipse",
+  diamond: "Diamond",
+  triangle: "Triangle",
+  line: "Line",
+  arrow: "Arrow",
+};
+
 const palette = [
   "#202020",
   "#FFFFFF",
@@ -24,7 +34,9 @@ const stored = (key) => {
 let recent = stored("inklane.recentColors"),
   saved = stored("inklane.savedColors");
 let inkColor = "#6447B0",
+  highlighterColor = "#FDE047",
   inkOpacity = 1,
+  highlighterOpacity = 0.5,
   fillColor = null,
   shapeKind = "Rectangle";
 const persist = (key, value) => {
@@ -46,7 +58,7 @@ export function setupProperties(api) {
   panel.hidden = true;
   panel.setAttribute("aria-label", t("properties"));
   panel.innerHTML = `<div class="inspector-head"><strong data-i="properties"></strong><button id="close-properties" class="icon" data-label="done">×</button></div>
-    <div class="property-row" id="shape-row"><label for="shape-kind" data-i="shape"></label><select id="shape-kind"><option value="Rectangle" data-i="rectangle"></option><option value="Ellipse" data-i="ellipse"></option><option value="Diamond" data-i="diamond"></option><option value="Line" data-i="line"></option><option value="Arrow" data-i="arrow"></option></select></div>
+    <div class="property-row" id="shape-row"><label for="shape-kind" data-i="shape"></label><select id="shape-kind"><option value="Rectangle" data-i="rectangle"></option><option value="Ellipse" data-i="ellipse"></option><option value="Diamond" data-i="diamond"></option><option value="Triangle" data-i="triangle"></option><option value="Line" data-i="line"></option><option value="Arrow" data-i="arrow"></option></select></div>
     <div class="property-section" id="color-section"><label data-i="color"></label><div class="property-row" id="color-target-row"><select id="color-target" data-label="colorTarget"><option value="stroke" data-i="strokeColor"></option><option value="fill" data-i="fill"></option></select></div><div class="property-row"><input id="object-color" type="color" data-label="color"><input id="color-hex" maxlength="7" pattern="#[0-9a-fA-F]{6}" data-label="hex" spellcheck="false"><button id="save-color" data-label="saveColor">＋</button></div><div id="palette" class="swatches"></div><small data-i="recentColors"></small><div id="recent-colors" class="swatches"></div><small data-i="savedColors"></small><div id="saved-colors" class="swatches"></div></div>
     <div class="property-row"><label for="object-opacity" data-i="opacity"></label><input id="object-opacity" type="range" min="0" max="100" step="1"><output id="opacity-value"></output></div>
     <div id="shape-properties"><div class="property-row"><label for="shape-fill" data-i="fill"></label><input id="shape-fill" type="color"><label class="check"><input id="no-fill" type="checkbox"><span data-i="transparent"></span></label></div><div class="property-row"><label for="shape-stroke" data-i="strokeWidth"></label><input id="shape-stroke" type="number" min="0.1" max="1000" step="0.5" value="2"></div><label class="property-section"><span data-i="shapeLabel"></span><input id="shape-label" maxlength="1000"></label><small data-i="connectorHint"></small></div>
@@ -79,6 +91,11 @@ export function setupProperties(api) {
     if ($("color-target").value === "fill") {
       fillColor = chosen;
       api.apply({ fillColor: chosen });
+    } else if (api.tool() === "highlighter") {
+      highlighterColor = chosen;
+      const input = document.querySelector("#highlighter-color");
+      if (input) input.value = highlighterColor;
+      api.apply({ color: highlighterColor });
     } else {
       inkColor = chosen;
       document.querySelector("#ink-color").value = inkColor;
@@ -107,6 +124,14 @@ export function setupProperties(api) {
     remember(inkColor);
     update();
   };
+  const highlighterInput = document.querySelector("#highlighter-color");
+  if (highlighterInput) {
+    highlighterInput.onchange = (e) => {
+      highlighterColor = e.target.value;
+      remember(highlighterColor);
+      update();
+    };
+  }
   $("save-color").onclick = () => {
     const color = $("object-color").value.toUpperCase();
     saved = [color, ...saved.filter((c) => c !== color)].slice(0, 16);
@@ -184,10 +209,11 @@ export function setupProperties(api) {
     $("color-section").hidden=sel?.group==="images";
     $("shape-label").parentElement.hidden=!shape || api.selectionCount()>1;
     $("geometry-properties").hidden = !o || sel.group === "ink" || api.selectionCount()>1 || Boolean(o.startId || o.endId);
-    $("shape-properties").hidden = !shape && api.tool() !== "shape";
-    $("shape-row").hidden = !shape && api.tool() !== "shape";
+    const drawingShape = shapeTools.includes(api.tool());
+    $("shape-properties").hidden = !shape && !drawingShape;
+    $("shape-row").hidden = !shape && !drawingShape;
     $("selection-actions").hidden = !o;
-    $("color-target-row").hidden = !shape && api.tool() !== "shape";
+    $("color-target-row").hidden = !shape && !drawingShape;
     if ($("color-target-row").hidden) $("color-target").value = "stroke";
     const selectedColor =
       $("color-target").value === "fill"
@@ -210,6 +236,10 @@ export function setupProperties(api) {
     $("object-height").value = o?.height || 80;
     $("object-rotation").value = o?.rotation || 0;
     $("object-rotation").disabled = Boolean(o?.isNote);
+    if (drawingShape && !shape) {
+      const kind = toolToKind[api.tool()];
+      if (kind) shapeKind = kind;
+    }
     $("shape-kind").value = shape ? o.kind : shapeKind;
     $("shape-fill").value = o?.fillColor || fillColor || "#EDE9F5";
     $("no-fill").checked = !(shape ? o.fillColor : fillColor);
@@ -227,9 +257,9 @@ export function setupProperties(api) {
       panel.hidden = false;
       update();
     },
-    defaults: () => ({
-      color: inkColor,
-      opacity: inkOpacity,
+    defaults: (tool) => ({
+      color: tool === "highlighter" ? highlighterColor : inkColor,
+      opacity: tool === "highlighter" ? highlighterOpacity : inkOpacity,
       fillColor,
       kind: shapeKind,
       strokeWidth: Number($("shape-stroke").value) || 2,

@@ -292,9 +292,19 @@ h1 {
   overflow: hidden;
 }
 #sheet[data-tool="pen"],
+#sheet[data-tool="highlighter"],
 #sheet[data-tool="text"],
-#sheet[data-tool="note"] {
+#sheet[data-tool="note"],
+#sheet[data-tool="rectangle"],
+#sheet[data-tool="ellipse"],
+#sheet[data-tool="diamond"],
+#sheet[data-tool="triangle"],
+#sheet[data-tool="line"],
+#sheet[data-tool="arrow"] {
   cursor: crosshair;
+}
+#sheet[data-tool="eraser"] {
+  cursor: cell;
 }
 #sheet[data-tool="pan"] {
   cursor: grab;
@@ -663,7 +673,11 @@ dialog p {
   gap: 6px;
   align-items: center;
 }
-#ink-color {
+#pen-properties:has(#highlighter-color:not([hidden])) :is(#ink-color, #ink-size) {
+  display: none;
+}
+#ink-color,
+#highlighter-color {
   width: 28px;
   height: 28px;
   border: 1px solid var(--line);
@@ -672,7 +686,8 @@ dialog p {
   background: var(--paper);
   cursor: pointer;
 }
-#ink-size {
+#ink-size,
+#highlighter-size {
   font: inherit;
   border: 1px solid var(--line);
   border-radius: 6px;

@@ -288,7 +288,14 @@ async function validatePage(p, totals) {
       flipY: false,
     });
     check(
-      ["Rectangle", "Ellipse", "Line", "Arrow", "Diamond"].includes(shape.kind),
+      [
+        "Rectangle",
+        "Ellipse",
+        "Line",
+        "Arrow",
+        "Diamond",
+        "Triangle",
+      ].includes(shape.kind),
     );
     color(shape.color);
     if (shape.fillColor !== null) color(shape.fillColor);
