@@ -126,7 +126,13 @@ try {
   await command('Runtime.enable',{});
   await command('Log.enable',{});
   await command('Network.enable',{});
-  await waitFor(()=>visible('#new-notebook'), 'document home');
+  // The home markup ships disabled while the editor module evaluates; on a
+  // cold emulator that evaluation can outlast any fixed visibility timeout.
+  // Accept either documented state — the pre-module state test-startup.mjs
+  // pins (aria-busy with disabled buttons) or an already-initialized home —
+  // so the gate cannot race a fast boot, then wait for the real handlers.
+  await waitFor(()=>js('(document.body.getAttribute("aria-busy") === "true" && document.querySelector("#new-notebook")?.disabled === true) || typeof document.querySelector("#new-notebook")?.onclick === "function"'),
+    'document home before or after module evaluation');
   await waitFor(()=>js('document.body.getAttribute("aria-busy") !== "true" && typeof document.querySelector("#new-notebook")?.onclick === "function" && !document.querySelector("#new-notebook").disabled'),
     'initialized document controls');
   assert.equal(await js('isSecureContext && typeof inklaneSaveCopy === "function"'),true);
