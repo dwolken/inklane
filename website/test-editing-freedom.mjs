@@ -293,6 +293,18 @@ export async function verifyEditingFreedom(browser, base, output) {
         Math.abs(undoneInk[3] - beforeInk[3]) < 2,
       "Undo restores the stroke geometry",
     );
+    await page.mouse.click(strokeMid.x, strokeMid.y);
+    if ((await page.locator(".resize-handle").count()) === 0)
+      await page.mouse.click(strokeMid.x, strokeMid.y);
+    await click("properties");
+    await page.locator("#palette button[title='#DC2626']").click();
+    await click("close-properties");
+    inkSaved = await download("ink-recolored.inklane");
+    assert.equal(
+      inkSaved.document.pages[0].ink.at(-1).color,
+      "#DC2626",
+      "The shared palette recolours the selected stroke",
+    );
     await tool("note");
     // Return the sheet to the top-left so later ratio-based taps behave as before.
     await page.evaluate(
@@ -309,6 +321,7 @@ export async function verifyEditingFreedom(browser, base, output) {
       );
     await click("properties");
     await page.locator("#content-format").selectOption("Markdown");
+    await input("color-hex", "#0891B2");
     await click("close-properties");
     await click("note-read");
     assert.equal(
@@ -332,6 +345,11 @@ export async function verifyEditingFreedom(browser, base, output) {
     });
     const result = await download("editing-final.inklane");
     assert.ok(result.document.pages[0].items.at(-1).width > 300);
+    assert.equal(
+      result.document.pages[0].items.at(-1).color,
+      "#0891B2",
+      "Recolouring the remark persists through the portable save",
+    );
     await page.evaluate(() => {
       const append = Element.prototype.append;
       Element.prototype.append = function (...nodes) {
