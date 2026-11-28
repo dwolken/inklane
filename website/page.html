@@ -38,6 +38,7 @@
       <a href="#try">$try_label</a>
       <a class="desktop-link" href="#workspace">$workspace</a>
       <a class="desktop-link" href="#download">Windows</a>
+      <a class="desktop-link" href="${docs_root}">$guide</a>
       <a class="lang-link" href="$other_url" hreflang="$other_lang" lang="$other_lang" data-language-link>$other_label</a>
     </nav>
   </header>
@@ -91,7 +92,7 @@
       </div>
       <div class="workspace-foot">
         <p>$local_note</p>
-        <a href="${repo}#files-and-compatibility">$file_guide $arrow_icon</a>
+        <a href="${docs_root}formats/">$file_guide $arrow_icon</a>
       </div>
     </section>
     <section id="download" class="desktop" aria-labelledby="download-heading">
@@ -115,14 +116,14 @@
         </div>
       </div>
     </section>
-    <section class="continuity wrap" aria-labelledby="continuity-heading"><div class="section-intro"><h2 id="continuity-heading">$continuity_heading</h2><p>$continuity_intro</p></div><div class="file-choices"><div><h3>$editable_heading</h3><p>$editable_body</p><code>.inklane</code></div><div><h3>$handoff_heading</h3><p>$handoff_body</p><code>PDF · PNG · JSON</code></div><div><h3>$local_heading</h3><p>$local_body</p><a href="${repo}#files-and-compatibility">$file_guide $arrow_icon</a></div></div></section>
+    <section class="continuity wrap" aria-labelledby="continuity-heading"><div class="section-intro"><h2 id="continuity-heading">$continuity_heading</h2><p>$continuity_intro</p></div><div class="file-choices"><div><h3>$editable_heading</h3><p>$editable_body</p><code>.inklane</code></div><div><h3>$handoff_heading</h3><p>$handoff_body</p><code>PDF · PNG · JSON</code></div><div><h3>$local_heading</h3><p>$local_body</p><a href="${docs_root}formats/">$file_guide $arrow_icon</a></div></div></section>
     <section class="platforms wrap" aria-labelledby="platform-heading"><div class="section-intro"><h2 id="platform-heading">$platform_heading</h2><p>$platform_intro</p></div><div class="platform-list"><a href="${base}editor/?lang=$lang"><strong>Web</strong><span>$platform_web</span><span aria-hidden="true">↗</span></a><a href="#download"><strong>Windows</strong><span>$platform_windows</span><span aria-hidden="true">↓</span></a><a href="${repo}/tree/main/platforms/android"><strong>Android</strong><span>$platform_native</span><span aria-hidden="true">↗</span></a><a href="${repo}/tree/main/platforms/linux"><strong>Linux</strong><span>$platform_native</span><span aria-hidden="true">↗</span></a><a href="${repo}/tree/main/platforms/apple"><strong>macOS · iOS</strong><span>$platform_apple</span><span aria-hidden="true">↗</span></a></div></section>
   </main>
   <footer class="wrap">
     <a class="brand" href="#main" aria-label="$home_label"><picture><source media="(prefers-color-scheme: dark)" srcset="${base}assets/inklane-lockup-dark.svg"><img src="${base}assets/inklane-lockup-light.svg" width="247" height="64" alt=""></picture><span class="brand-text" aria-hidden="true">Inklane</span></a>
     <nav aria-label="$footer_nav">
       <a id="motion-link" href="${base}assets/inklane-sting.mp4"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4.5 2.5 13 8l-8.5 5.5z"/></svg>$motion</a>
-      <a href="$repo">GitHub</a><a href="${repo}/releases">$releases</a><a href="${repo}#readme">$guide</a>
+      <a href="$repo">GitHub</a><a href="${repo}/releases">$releases</a><a href="${docs_root}">$guide</a>
     </nav>
   </footer>
   <dialog id="motion" aria-labelledby="motion-title">

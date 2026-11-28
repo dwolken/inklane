@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+  <title>$page_title</title>
+  <meta name="description" content="$description">
+  <link rel="canonical" href="$canonical">
+  <link rel="alternate" hreflang="en" href="$en_url">
+  <link rel="alternate" hreflang="de" href="$de_url">
+  <link rel="alternate" hreflang="x-default" href="$en_url">
+  <link rel="icon" type="image/svg+xml" href="${base}assets/inklane-app.svg">
+  <link rel="icon" sizes="32x32" href="${base}assets/inklane.ico">
+  <link rel="stylesheet" href="${base}assets/site.css">
+  <link rel="stylesheet" href="${base}assets/docs.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Inklane">
+  <meta property="og:locale" content="$locale">
+  <meta property="og:title" content="$page_title">
+  <meta property="og:description" content="$description">
+  <meta property="og:url" content="$canonical">
+  <meta property="og:image" content="${site}assets/notebook.png">
+  <meta property="og:image:width" content="1484">
+  <meta property="og:image:height" content="952">
+  <meta property="og:image:alt" content="$notebook_alt">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="${base}assets/language.js" defer></script>
+</head>
+<body class="docs">
+  <a class="skip" href="#main">$skip</a>
+  <header class="topbar wrap">
+    <a class="brand" href="${root}" aria-label="$home_label"><picture><source media="(prefers-color-scheme: dark)" srcset="${base}assets/inklane-lockup-dark.svg"><img src="${base}assets/inklane-lockup-light.svg" width="247" height="64" alt=""></picture><span class="brand-text" aria-hidden="true">Inklane</span></a>
+    <nav aria-label="$navigation">
+      <a class="desktop-link" href="${root}">$product_page</a>
+      <a href="${base}editor/?lang=$lang">$open_editor</a>
+      <a class="lang-link" href="$other_url" hreflang="$other_lang" lang="$other_lang" data-language-link>$other_label</a>
+    </nav>
+  </header>
+  <div class="docs-shell wrap">
+    $nav
+    <main id="main">
+      $crumbs
+      <article class="docs-article"><h1>$page_title</h1>$article</article>
+      $pager
+    </main>
+  </div>
+  <footer class="wrap">
+    <a class="brand" href="${root}" aria-label="$home_label"><picture><source media="(prefers-color-scheme: dark)" srcset="${base}assets/inklane-lockup-dark.svg"><img src="${base}assets/inklane-lockup-light.svg" width="247" height="64" alt=""></picture><span class="brand-text" aria-hidden="true">Inklane</span></a>
+    <nav aria-label="$footer_nav">
+      <a href="$repo">GitHub</a><a href="$release_url">$releases</a><a href="${root}">$product_page</a>
+    </nav>
+  </footer>
+</body>
+</html>

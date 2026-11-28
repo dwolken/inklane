@@ -1,0 +1,30 @@
+<p class="lede">$intro</p>
+<h2 id="open">What you can open</h2>
+<dl class="spec">
+  <dt><code>.png</code> · <code>.jpg</code> · <code>.jpeg</code></dt>
+  <dd>Single-page images. The image becomes the page and every mark sits on top of it.</dd>
+  <dt><code>.pdf</code></dt>
+  <dd>Multi-page documents, reviewed page by page. Pages render as you go, so large notebooks open quickly. The workspace keeps your marks next to the text they belong to.</dd>
+  <dt><code>.inklane</code></dt>
+  <dd>An Inklane notebook: a single file that carries the original document and all editable marks together. Opening it restores the review exactly as it was left.</dd>
+  <dt><code>.json</code></dt>
+  <dd>An annotations sidecar (described below). It restores marks and asks you to point at the original file if that has moved.</dd>
+</dl>
+<p>The <a href="${base}editor/?lang=$lang">browser workspace</a> opens these formats. The Windows edition additionally opens Office documents by reviewing a fixed PDF edition of them — exported from the authoring app or rendered with a local LibreOffice installation.</p>
+<h2 id="save">What you save</h2>
+<h3 id="notebook">Portable notebook — <code>.inklane</code></h3>
+<p>The complete package: the source file, the page geometry and every mark, note and text block in editable form. Send it to anyone with Inklane; they continue where you stopped. This is the format to keep when a review runs over several sessions.</p>
+<h3 id="sidecar">Annotations sidecar — <code>.inklane.json</code></h3>
+<p>Marks only, no original. The file records the source filename and its SHA-256 hash, so reopening the pair later — or on another machine — reattaches the marks to the exact same document. If the original moved or was renamed, the workspace asks you to relink it.</p>
+<h3 id="feedback">Feedback report</h3>
+<p>An export for machine-readable handoff: the source filename, SHA-256, page dimensions and each annotation with its position and contents — including the text of collapsed notes. Use it when someone should process your review programmatically rather than look at it.</p>
+<h2 id="export">What you hand to readers</h2>
+<ul>
+  <li><strong>Review PDF export</strong> flattens pages with the marks baked in. Very large views fall back to exporting the current page, or keep everything in a portable notebook.</li>
+  <li><strong>PNG export</strong> captures the visible page as an image.</li>
+  <li><strong>Printing</strong> sends the review to your printer, with remarks included and laid out to stay legible.</li>
+</ul>
+<h2 id="recovery">Automatic recovery</h2>
+<p>While you work, the workspace keeps a local recovery copy so an accidental reload in the same browser does not lose unsaved marks. Recovery is a safety net, not a backup: it lives in that browser profile on that device. <strong>Save a file</strong> when the work matters — the workspace tells you when recovery storage is unavailable.</p>
+<h2 id="privacy">Where your files go</h2>
+<p>Nowhere. Documents are read, rendered and exported entirely on your device. The workspace never uploads file contents, and exports are plain files you control.</p>

@@ -1,6 +1,6 @@
 # Inklane on the web
 
-The [English](https://dwolken.github.io/inklane/) and [German](https://dwolken.github.io/inklane/de/) product pages embed the same [workspace](https://dwolken.github.io/inklane/editor/) that opens local documents. The field guide is original artwork; changes to the embedded sample stay in that session unless the visitor saves a copy. The logo film loads on demand.
+The [English](https://dwolken.github.io/inklane/) and [German](https://dwolken.github.io/inklane/de/) product pages embed the same [workspace](https://dwolken.github.io/inklane/editor/) that opens local documents, and the bilingual [documentation](https://dwolken.github.io/inklane/docs/) explains the formats, the saves and the platform status. The field guide is original artwork; changes to the embedded sample stay in that session unless the visitor saves a copy. The logo film loads on demand.
 
 ## Run locally
 

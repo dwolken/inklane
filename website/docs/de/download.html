@@ -1,0 +1,14 @@
+<p class="lede">$intro</p>
+<h2 id="web">Browser <span class="status now">Jetzt verfügbar</span></h2>
+<p>Der <a href="${base}editor/?lang=$lang">Arbeitsbereich im Browser</a> ist immer der aktuelle Stand – ohne Installation, ohne Konto. Er liest lokale Dateien, funktioniert nach dem ersten Laden offline und läuft auf dem Desktop genau wie auf Touch-Geräten. So probierst du Inklane am schnellsten – und so bleibt er gern im Alltag.</p>
+<h2 id="windows">Windows 11 <span class="status soon">Release-Kandidat</span></h2>
+<p>Ein nativer Arbeitsbereich für Windows 11 x64, veröffentlicht als Release-Kandidat: <strong>Setup-Installer</strong> und <strong>portable ZIP</strong>, jeweils mit <code>.sha256</code>-Prüfsumme. Der aktuelle Kandidat ist <strong>$version</strong>.</p>
+<p>Das Setup ist eigenständig und benötigt keine nachinstallierte Laufzeitumgebung. Es ist aktuell <strong>unsigniert</strong>, Windows zeigt vor dem ersten Start daher möglicherweise „Unbekannter Herausgeber“ – die Versionshinweise beschreiben den Signierstatus.</p>
+<p><a class="button download" href="$installer">$download_icon Download für Windows</a></p>
+<p><a href="$release_url">Versionshinweise und Prüfsummen</a> · Prüfe einen Download mit <code>Get-FileHash</code> und vergleiche ihn mit der veröffentlichten <code>.sha256</code>-Datei.</p>
+<h2 id="android">Android <span class="status soon">In Entwicklung</span></h2>
+<p>Die Android-Ausgabe entsteht gerade. Es gibt noch keine öffentliche APK; Quellcode und Bauanleitung liegen im <a href="${repo}/tree/main/platforms/android">Repository</a>. Sobald es eine öffentliche APK gibt, verlinkt diese Seite sie zum direkten Download.</p>
+<h2 id="apple-linux">Linux und Apple-Plattformen <span class="status soon">In Entwicklung</span></h2>
+<p>Linux und macOS/iOS sind Entwicklungsversionen ohne veröffentlichte Programmdateien. Bis dahin nutzt auf diesen Plattformen den Arbeitsbereich im Browser. Bauanleitungen: <a href="${repo}/tree/main/platforms/linux">Linux</a> · <a href="${repo}/tree/main/platforms/apple">macOS · iOS</a>.</p>
+<h2 id="status">Versionsstatus</h2>
+<p>Inklane veröffentlicht vor einer stabilen Version Kandidaten: Sie enthalten dieselben Funktionen und sollen genutzt werden, aber Verpackung, Signierung und Store-Schritte können sich noch ändern. Alle veröffentlichten Stände mit Dateien und Prüfsummen stehen auf der <a href="${repo}/releases">Release-Seite</a>, und das <a href="${repo}/blob/main/docs/validation.md">Validierungsprotokoll</a> dokumentiert, was pro Version tatsächlich getestet wurde.</p>

@@ -1,0 +1,48 @@
+{
+  "ui": {
+    "en": {
+      "docs_title": "Documentation",
+      "docs_nav_label": "Documentation sections",
+      "breadcrumb_label": "Breadcrumb",
+      "pager_label": "Page navigation",
+      "product_page": "Product page",
+      "cards_heading": "Three ways in",
+      "previous": "Previous",
+      "next": "Next",
+      "hub_lede": "Inklane puts corrections, marks and explanations directly on the spot you mean, in your browser or on your device. These pages explain how to start, which files you can use and where each edition stands."
+    },
+    "de": {
+      "docs_title": "Dokumentation",
+      "docs_nav_label": "Bereiche der Dokumentation",
+      "breadcrumb_label": "Brotkrumen-Navigation",
+      "pager_label": "Seitennavigation",
+      "product_page": "Produktseite",
+      "cards_heading": "Drei Einstiege",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "hub_lede": "Inklane setzt Korrekturen, Markierungen und Erklärungen direkt an die Stelle, die du meinst – im Browser oder auf deinem Gerät. Diese Seiten erklären, wie du anfängst, welche Dateien du verwenden kannst und wie die einzelnen Ausgaben verfügbar sind."
+    }
+  },
+  "pages": [
+    {
+      "slug": "",
+      "en": { "title": "Documentation", "description": "How Inklane works: getting started, supported files and exports, and the status of every edition.", "intro": "The whole picture in one page." },
+      "de": { "title": "Dokumentation", "description": "So funktioniert Inklane: erste Schritte, unterstützte Dateien und Exporte, Stand aller Ausgaben.", "intro": "Das Gesamtbild auf einer Seite." }
+    },
+    {
+      "slug": "getting-started/",
+      "en": { "title": "Getting started", "description": "Open a document, add marks and remarks, restyle them and save an editable copy you can continue later.", "intro": "Open the workspace, add your first marks and save a document you can continue later." },
+      "de": { "title": "Erste Schritte", "description": "Dokument öffnen, Markierungen und Notizen setzen, umgestalten und eine bearbeitbare Kopie speichern, die du später weiterbearbeitest.", "intro": "Arbeitsbereich öffnen, erste Markierungen setzen und ein Dokument speichern, das du später weiterbearbeitest." }
+    },
+    {
+      "slug": "formats/",
+      "en": { "title": "Files and formats", "description": "What Inklane opens, how it stores your marks and what each export keeps.", "intro": "What you can open, what you save and what each export keeps." },
+      "de": { "title": "Dateien und Formate", "description": "Was Inklane öffnet, wie es Anmerkungen speichert und was die einzelnen Exporte enthalten.", "intro": "Was du öffnen kannst, was du speicherst und was die Exporte enthalten." }
+    },
+    {
+      "slug": "download/",
+      "en": { "title": "Download and platforms", "description": "The browser, Windows, Android, Linux and Apple editions, how current each one is and how to get it.", "intro": "The browser, Windows, Android, Linux and Apple editions and their current status." },
+      "de": { "title": "Download und Plattformen", "description": "Die Ausgaben für Browser, Windows, Android, Linux und Apple: wie aktuell sie sind und wie du sie bekommst.", "intro": "Die Ausgaben für Browser, Windows, Android, Linux und Apple und ihr aktueller Stand." }
+    }
+  ]
+}

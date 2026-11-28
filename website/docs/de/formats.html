@@ -1,0 +1,30 @@
+<p class="lede">$intro</p>
+<h2 id="open">Was du öffnen kannst</h2>
+<dl class="spec">
+  <dt><code>.png</code> · <code>.jpg</code> · <code>.jpeg</code></dt>
+  <dd>Bilder als Einzelseite. Das Bild wird zur Seite, jede Markierung liegt darüber.</dd>
+  <dt><code>.pdf</code></dt>
+  <dd>Mehrseitige Dokumente, Seite für Seite besprochen. Seiten rendern beim Blättern, große Notizbücher öffnen dadurch schnell. Deine Markierungen bleiben an der Stelle, auf der sie gehören.</dd>
+  <dt><code>.inklane</code></dt>
+  <dd>Ein Inklane-Notizbuch: eine einzelne Datei mit dem Originaldokument und allen bearbeitbaren Markierungen. Beim Öffnen erscheint die Besprechung genau wie verlassen.</dd>
+  <dt><code>.json</code></dt>
+  <dd>Ein Anmerkungs-Sidecar (unten beschrieben). Es stellt die Markierungen wieder her und fragt nach dem Original, falls das umgezogen ist.</dd>
+</dl>
+<p>Der <a href="${base}editor/?lang=$lang">Arbeitsbereich im Browser</a> öffnet diese Formate. Die Windows-Ausgabe öffnet zusätzlich Office-Dokumente als feste PDF-Ausgabe – exportiert aus der Schreib-App oder mit einer lokalen LibreOffice-Installation erzeugt.</p>
+<h2 id="save">Was du speicherst</h2>
+<h3 id="notebook">Portable Arbeitsmappe — <code>.inklane</code></h3>
+<p>Das komplette Paket: Quelldatei, Seitengeometrie und jede Markierung, Notiz und jeder Textblock bearbeitbar. Schicke sie an alle mit Inklane; sie arbeiten an deiner Stelle weiter. Das ist das Format für Besprechungen über mehrere Sitzungen.</p>
+<h3 id="sidecar">Anmerkungs-Sidecar — <code>.inklane.json</code></h3>
+<p>Nur die Markierungen, kein Original. Die Datei merkt sich den Namen der Quelle und ihre SHA-256-Prüfsumme, damit sich das Paar – auch auf einem anderen Rechner – wieder exakt zusammenfügt. Ist das Original umgezogen oder umbenannt, bittet der Arbeitsbereich ums Neoverlinken.</p>
+<h3 id="feedback">Feedback-Bericht</h3>
+<p>Ein Export für die maschinelle Weitergabe: Quellname, SHA-256, Seitmaße und jede Anmerkung mit Position und Inhalt – inklusive des Textes eingeklappter Notizen. Nutzen, wenn jemand deine Besprechung programmatisch verarbeiten soll statt sie anzusehen.</p>
+<h2 id="export">Was du an Lesende weitergibst</h2>
+<ul>
+  <li><strong>PDF-Export</strong> brennt die Seiten mit den Markierungen ein. Bei sehr großen Ansichten hilft der Export der aktuellen Seite – oder die portable Arbeitsmappe behält alles.</li>
+  <li><strong>PNG-Export</strong> hält die sichtbare Seite als Bild fest.</li>
+  <li><strong>Drucken</strong> schickt die Besprechung zum Drucker, mit allen Notizen und lesbar angeordnet.</li>
+</ul>
+<h2 id="recovery">Automatische Wiederherstellung</h2>
+<p>Während der Arbeit behält der Arbeitsbereich eine lokale Wiederherstellungskopie, damit ein versehentliches Neuladen im selben Browser keine ungespeicherten Markierungen kostet. Wiederherstellung ist ein Netz, kein Backup: Sie lebt in diesem Browserprofil auf diesem Gerät. <strong>Speichere eine Datei</strong>, wenn die Arbeit zählt – der Arbeitsbereich sagt Bescheid, wenn der Speicher dafür nicht verfügbar ist.</p>
+<h2 id="privacy">Wohin deine Dateien gehen</h2>
+<p>Nirgendwohin. Dokumente werden vollständig auf deinem Gerät gelesen, gerendert und exportiert. Der Arbeitsbereich lädt niemals Dateiinhalte hoch, und Exporte sind gewöhnliche Dateien, über die du bestimmst.</p>

@@ -90,12 +90,88 @@ def icon(paths, size=18):
             f'stroke-linecap="round" stroke-linejoin="round"><path d="{paths}"/></svg>')
 
 
+def docs_data():
+    docs = json.loads((SOURCE / "docs.json").read_text(encoding="utf-8"))
+    if docs["ui"]["en"].keys() != docs["ui"]["de"].keys():
+        raise ValueError("The two documentation interface translations have different keys.")
+    for page in docs["pages"]:
+        if page["en"].keys() != page["de"].keys():
+            raise ValueError(f"Documentation page '{page['slug']}' has mismatched translations.")
+    return docs
+
+
+def build_docs(output, page_values):
+    """Render the bilingual /docs/ pages from docs.json, docs/<lang>/ and docs.html."""
+    docs = docs_data()
+    shell = Template((SOURCE / "docs.html").read_text(encoding="utf-8"))
+    pages = docs["pages"]
+    for lang in ("en", "de"):
+        german = lang == "de"
+        ui = {k: escape(v, quote=True) for k, v in docs["ui"][lang].items()}
+        titles = [escape(page[lang]["title"], quote=True) for page in pages]
+        intros = [escape(page[lang]["intro"], quote=True) for page in pages]
+        for index, page in enumerate(pages):
+            slug = page["slug"]
+            base = "../" * ((2 if german else 1) + (1 if slug else 0))
+            root = "../" if not slug else "../../"
+
+            def link(target, current=slug, position=index):
+                if target == position:
+                    return "./"
+                return (("../" if current else "") + pages[target]["slug"]) or "./"
+
+            items = "".join(
+                f'<li><a href="{link(i)}"'
+                + (' aria-current="page"' if i == index else "")
+                + f">{titles[i]}</a></li>"
+                for i in range(len(pages)))
+            nav = (f'<nav class="docs-side" aria-label="{ui["docs_nav_label"]}">'
+                   f'<ul>{items}</ul><div class="docs-cta">'
+                   f'<a class="button solid" href="{base}editor/?lang={lang}">{page_values[lang]["open_editor"]}</a>'
+                   f'<a href="{page_values[lang]["release_url"]}">{page_values[lang]["release_details"]}</a>'
+                   "</div></nav>")
+            crumbs = (f'<nav class="crumbs" aria-label="{ui["breadcrumb_label"]}"><ol>'
+                      f'<li><a href="{root}">{ui["product_page"]}</a></li>')
+            if slug:
+                crumbs += f'<li><a href="../">{ui["docs_title"]}</a></li>'
+            crumbs += f'<li><span aria-current="page">{titles[index]}</span></li></ol></nav>'
+            pager = [f'<nav class="docs-pager" aria-label="{ui["pager_label"]}">']
+            if index:
+                pager.append(f'<a rel="prev" href="{link(index - 1)}">'
+                             f'<small>{ui["previous"]}</small>{titles[index - 1]}</a>')
+            if index + 1 < len(pages):
+                pager.append(f'<a rel="next" href="{link(index + 1)}">'
+                             f'<small>{ui["next"]}</small>{titles[index + 1]}</a>')
+            pager.append("</nav>")
+            values = dict(page_values[lang])
+            values.update(ui)
+            values.update(
+                lang=lang, base=base, root=root, site=SITE,
+                canonical=SITE + ("de/" if german else "") + "docs/" + slug,
+                en_url=SITE + "docs/" + slug, de_url=SITE + "de/docs/" + slug,
+                other_url=base + ("de/docs/" if not german else "docs/") + slug,
+                other_lang="en" if german else "de",
+                other_label="English" if german else "Deutsch",
+                page_title=titles[index],
+                description=escape(page[lang]["description"], quote=True),
+                intro=intros[index], gs_title=titles[1], gs_intro=intros[1],
+                fmt_title=titles[2], fmt_intro=intros[2],
+                dl_title=titles[3], dl_intro=intros[3],
+                nav=nav, crumbs=crumbs, pager="".join(pager),
+            )
+            fragment = SOURCE / "docs" / lang / (slug.rstrip("/") + ".html" if slug else "index.html")
+            values["article"] = Template(fragment.read_text(encoding="utf-8")).substitute(values)
+            dest = output / ("de" if german else "") / "docs" / slug
+            dest.mkdir(parents=True, exist_ok=True)
+            (dest / "index.html").write_text(shell.substitute(values), encoding="utf-8")
+
+
 def build(output):
     release, asset, version = published_installer()
     installer = asset["browser_download_url"]
     assets = output / "assets"
     assets.mkdir(exist_ok=True, parents=True)
-    for name in ("site.css", "language.js", "demo.js"):
+    for name in ("site.css", "docs.css", "language.js", "demo.js"):
         copyfile(SOURCE / name, assets / name)
     build_workspace(output)
     copyfile(ROOT / "brand/motion/inklane-sting.mp4", assets / "inklane-sting.mp4")
@@ -110,6 +186,7 @@ def build(output):
                for lang in ("en", "de")}
     if strings["en"].keys() != strings["de"].keys():
         raise ValueError("The two website translations have different keys.")
+    page_values = {}
     for lang, copy in strings.items():
         german = lang == "de"
         dest = output / "de" if german else output
@@ -128,6 +205,7 @@ def build(output):
         values = {k: escape(v, quote=True) for k, v in copy.items()}
         values.update(
             lang=lang, base="../" if german else "./", site=SITE, canonical=canonical,
+            docs_root="docs/",
             locale="de_DE" if german else "en_US", other_url="../" if german else "./de/",
             other_lang="en" if german else "de", other_label="English" if german else "Deutsch",
             repo=REPO, installer=installer, release_url=release["html_url"],
@@ -140,9 +218,15 @@ def build(output):
             download_icon=icon("M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"),
         )
         (dest / "index.html").write_text(template.substitute(values), encoding="utf-8")
+        page_values[lang] = values
+    build_docs(output, page_values)
+    doc_urls = "".join(
+        f'  <url><loc>{SITE}docs/{page["slug"]}</loc></url>\n'
+        f'  <url><loc>{SITE}de/docs/{page["slug"]}</loc></url>\n'
+        for page in docs_data()["pages"])
     (output / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f'  <url><loc>{SITE}</loc></url>\n  <url><loc>{SITE}de/</loc></url>\n</urlset>\n',
+        f'  <url><loc>{SITE}</loc></url>\n  <url><loc>{SITE}de/</loc></url>\n{doc_urls}</urlset>\n',
         encoding="utf-8")
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: /inklane/\nSitemap: {SITE}sitemap.xml\n",
                                        encoding="utf-8")

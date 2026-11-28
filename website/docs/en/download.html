@@ -1,0 +1,14 @@
+<p class="lede">$intro</p>
+<h2 id="web">Browser <span class="status now">Available now</span></h2>
+<p>The <a href="${base}editor/?lang=$lang">workspace in your browser</a> is always the current build — no installation, no account. It reads local files, works without a server after the first load, and runs on desktop and touch devices alike. This is the fastest way to try Inklane and a perfectly good way to keep using it.</p>
+<h2 id="windows">Windows 11 <span class="status soon">Release candidate</span></h2>
+<p>A native Windows workspace for Windows 11 x64, published as a release candidate: a <strong>Setup installer</strong> and a <strong>portable ZIP</strong>, each with a <code>.sha256</code> checksum file. The current candidate is <strong>$version</strong>.</p>
+<p>The setup is self-contained and does not require a runtime install. It is currently <strong>unsigned</strong>, so Windows SmartScreen may show an “Unknown publisher” notice before the first launch — the release notes describe the signing status.</p>
+<p><a class="button download" href="$installer">$download_icon Download for Windows</a></p>
+<p><a href="$release_url">Release notes and checksums</a> · Verify a download with <code>Get-FileHash</code> and compare it to the published <code>.sha256</code> file.</p>
+<h2 id="android">Android <span class="status soon">In development</span></h2>
+<p>The Android edition is under active development. There is no public APK yet; the source and build instructions live in the <a href="${repo}/tree/main/platforms/android">repository</a>. This page will link the APK download as soon as one is published.</p>
+<h2 id="apple-linux">Linux and Apple platforms <span class="status soon">In development</span></h2>
+<p>Linux and macOS/iOS editions are development builds without released binaries. The browser workspace covers these platforms in the meantime. Build instructions: <a href="${repo}/tree/main/platforms/linux">Linux</a> · <a href="${repo}/tree/main/platforms/apple">macOS · iOS</a>.</p>
+<h2 id="status">Release status</h2>
+<p>Inklane publishes candidate releases before a stable release: candidates carry the same features and are meant to be used, but the packaging, signing and store steps may still change. Every published build, its assets and checksums are listed on the <a href="${repo}/releases">releases page</a>, and the <a href="${repo}/blob/main/docs/validation.md">validation record</a> documents what has actually been tested per release.</p>

@@ -98,6 +98,64 @@ async function checkEmbeddedTouch(browser) {
   }
 }
 
+async function checkDocs(browser) {
+  const paths = ["", "getting-started/", "formats/", "download/"];
+  for (const lang of ["en", "de"]) {
+    const prefix = (lang === "en" ? "" : "de/") + "docs/";
+    const context = await browser.newContext({ locale: lang === "en" ? "en-GB" : "de-AT", colorScheme: "light" });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", error => errors.push(error.message));
+      page.on("response", r => { if (r.status() >= 400) errors.push(r.status() + " " + r.url()); });
+      await page.setViewportSize({ width: 1440, height: 940 });
+      await page.goto(local + (lang === "en" ? "" : "de/"));
+      await page.locator("header a[href='docs/']").click();
+      await page.waitForURL(url => url.pathname === base + prefix);
+      for (const [index, path] of paths.entries()) {
+        await page.goto(local + prefix + path);
+        assert.equal(await page.locator("html").getAttribute("lang"), lang, prefix + path);
+        assert.equal(await page.locator("link[rel=canonical]").getAttribute("href"), canonical + prefix + path);
+        const other = lang === "en" ? "de" : "en";
+        assert.equal(await page.locator("link[hreflang='" + other + "']").getAttribute("href"),
+          canonical + (lang === "en" ? "de/" : "") + "docs/" + path);
+        assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1, prefix + path);
+        assert.equal(await page.locator(".docs-side a[aria-current=page]").count(), 1, "one current sidebar entry");
+        assert.equal(await page.locator(".crumbs [aria-current=page]").count(), 1, "one breadcrumb leaf");
+        assert.ok(!/\$[a-z_]+/.test(await page.locator("main").innerText()), "no unrendered template variables");
+        assert.equal(await page.locator(".docs-pager a[rel=prev]").count(), index ? 1 : 0);
+        assert.equal(await page.locator(".docs-pager a[rel=next]").count(), index + 1 < paths.length ? 1 : 0);
+        await page.setViewportSize({ width: 390, height: 844 });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
+          "overflow " + prefix + path);
+        await page.setViewportSize({ width: 1440, height: 940 });
+        if (index === 0) await scan(page);
+        if (index === 3) {
+          await page.setViewportSize({ width: 320, height: 740 });
+          await scan(page);
+          await page.setViewportSize({ width: 1440, height: 940 });
+        }
+      }
+      await page.goto(local + prefix);
+      await page.locator(".card-grid a").first().click();
+      await page.waitForURL(url => url.pathname.endsWith("/docs/getting-started/"));
+      await page.locator(".docs-pager a[rel=prev]").click();
+      await page.waitForURL(url => url.pathname.endsWith("/docs/"));
+      await page.goto(local + prefix + "formats/");
+      await page.locator("[data-language-link]").click();
+      await page.waitForURL(url => url.pathname === base + (lang === "en" ? "de/docs/formats/" : "docs/formats/"));
+      assert.equal(await page.locator("html").getAttribute("lang"), lang === "en" ? "de" : "en");
+      assert.deepEqual(errors, [], prefix + " reported console or request errors");
+    } finally {
+      await context.close();
+    }
+  }
+  const sitemap = await (await fetch(local + "sitemap.xml")).text();
+  for (const path of ["", "getting-started/", "formats/", "download/"])
+    for (const prefix of ["docs/", "de/docs/"])
+      assert.ok(sitemap.includes(canonical + prefix + path), "sitemap lists " + prefix + path);
+}
+
 let browser;
 try {
   browser = await chromium.launch(browserOptions);
@@ -248,6 +306,7 @@ try {
     await context.close();
   }
   await checkEmbeddedTouch(browser);
+  await checkDocs(browser);
   for (const storageBlocked of [false, true]) {
     const context = await browser.newContext({ locale: "de-AT" });
     if (storageBlocked) await context.addInitScript(() => {
@@ -289,7 +348,7 @@ try {
   assert.equal(await page.locator("html").getAttribute("lang"), "de");
   for (const path of ["robots.txt", "sitemap.xml"]) assert.equal((await page.request.get(local + path)).status(), 200);
   await fallback.close();
-  console.log("English and German passed at five widths. Checked the real editable sample, fullscreen state, dark and light appearance, desktop screenshot views, opt-in film, download, language preference, no-script fallback, keyboard and accessibility.");
+  console.log("English and German passed at five widths. Checked the real editable sample, fullscreen state, dark and light appearance, desktop screenshot views, opt-in film, download, language preference, no-script fallback, keyboard and accessibility, and the bilingual documentation pages.");
 } finally {
   await browser?.close();
   server.close();
