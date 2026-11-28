@@ -248,6 +248,15 @@ try {
     assert.deepEqual(await page.locator("#connect-note").evaluate(n => [n.offsetLeft, n.offsetTop]), noteHome,
       "reset restores both shapes and the connector");
     assert.equal(await arrow.getAttribute("d"), initialArrow, "reset restores the connector");
+    const heroD = await page.locator("#hero-ink path").evaluateAll(ps => ps.map(p => p.getAttribute("d")));
+    assert.equal(heroD.length, 3);
+    assert.ok(heroD.every(d => d && d.startsWith("M")), "the hero annotation scene draws itself");
+    assert.equal(await page.locator("#hero-ink").getAttribute("aria-hidden"), "true");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload({ waitUntil: "load" });
+    assert.ok((await page.locator("#hero-ink path").evaluateAll(ps => ps.map(p => p.getAttribute("d")))).every(d => !d),
+      "reduced motion keeps the hero annotation still");
+    await page.emulateMedia({ reducedMotion: null });
     await page.locator("#demo-ink").scrollIntoViewIfNeeded();
     const demoCanvas = await page.locator("#demo-ink").boundingBox();
     await page.mouse.move(demoCanvas.x+50,demoCanvas.y+50);await page.mouse.down();

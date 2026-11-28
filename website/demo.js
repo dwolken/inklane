@@ -159,6 +159,52 @@ addEventListener("resize",drawConnector);
 addEventListener("load",drawConnector);
 drawConnector();
 
+// Hero annotation scene: a hand-drawn underline and an arrow draw themselves
+// onto the headline once per page load, the same quiet gesture as the launch motion.
+const heroInk=document.getElementById("hero-ink");
+if(heroInk&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+ const paths=[...heroInk.querySelectorAll("path")];
+ for(const p of paths){p.style.strokeDashoffset="0";}
+ heroInk.style.opacity="0";
+ const wave=(x1,y1,x2,y2,amp)=>{const n=22;let d=`M${x1} ${y1}`;
+  for(let i=1;i<=n;i++){const t=i/n,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t+Math.sin(t*Math.PI*2.2)*amp*(1-Math.abs(t-.5)*.7);d+=`L${x.toFixed(2)} ${y.toFixed(2)}`;}return d;};
+ const layout=()=>{
+  const intro=document.querySelector(".intro"),box=intro.getBoundingClientRect();
+  const h1=document.getElementById("headline"),line=h1.getClientRects();
+  const px=v=>(v-box.left)/box.width*100,py=v=>(v-box.top)/box.height*100;
+  const band=line.length?line[line.length-1]:h1.getBoundingClientRect();
+  heroInk.querySelector(".hero-underline").setAttribute("d",
+    wave(px(band.left)+.4,py(band.bottom)+1.15,px(band.right)-.4,py(band.bottom)+.75,box.height*.006));
+  const anchor=h1.querySelector("span")||h1,ab=anchor.getBoundingClientRect();
+  const ax=px(ab.left+ab.width*.62),ay=py(ab.top)-7.8,tx=px(ab.left+ab.width*.24),ty=py(ab.top)-.9;
+  heroInk.querySelector(".hero-arrow").setAttribute("d",
+    `M${ax.toFixed(2)} ${(ay+1.6).toFixed(2)}Q${(ax+1.8).toFixed(2)} ${(ay-3.4).toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)}`);
+  const angle=Math.atan2(ty-(ay-3.4),tx-(ax+1.8)),s=2.4;
+  heroInk.querySelector(".hero-arrow-head").setAttribute("d",
+    `M${(tx-s*Math.cos(angle-.5)).toFixed(2)} ${(ty-s*Math.sin(angle-.5)).toFixed(2)}L${tx.toFixed(2)} ${ty.toFixed(2)}L${(tx-s*Math.cos(angle+.5)).toFixed(2)} ${(ty-s*Math.sin(angle+.5)).toFixed(2)}`);
+ };
+ const start=()=>{
+  layout();
+  heroInk.style.opacity="1";
+  let delay=450;
+  for(const p of paths){
+   const len=Math.ceil(p.getTotalLength()||1);
+   p.style.transition="none";p.style.strokeDasharray=len;p.style.strokeDashoffset=len;
+  }
+  void heroInk.getBoundingClientRect();
+  for(const p of paths){
+   const len=Math.ceil(p.getTotalLength()||1);
+   p.style.transition=`stroke-dashoffset ${Math.min(1400,420+len*1.6)}ms ${delay}ms cubic-bezier(.3,.1,.2,1)`;
+   p.style.strokeDashoffset="0";delay+=400;
+  }
+ };
+ addEventListener("load",start);
+ addEventListener("resize",()=>{
+  layout();
+  for(const p of paths){p.style.transition="none";p.style.strokeDasharray="none";p.style.strokeDashoffset="0";}
+ });
+}
+
 for(const reset of document.querySelectorAll("[data-reset]"))reset.addEventListener("click",()=>{
  if(reset.dataset.reset==="draw"){ink.replaceChildren();drawing=null;}
  if(reset.dataset.reset==="remark"){document.querySelector("#demo-remark").value=experiments.dataset.demoRemark;showRemark(false);}
