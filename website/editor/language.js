@@ -351,6 +351,11 @@ const labels = {
   panHint: ["Drag to pan.", "Ziehen, um die Ansicht zu verschieben."],
   highlighterColor: ["Highlighter color", "Markerfarbe"],
   highlighterSize: ["Highlighter size", "Markerstärke"],
+  collapseCard: ["Collapse note", "Notiz einklappen"],
+  dragToResize: [
+    "Drag to resize the remark",
+    "Ziehen, um die Notizengröße zu ändern",
+  ],
   discard: [
     "Discard unsaved changes and open the selected file?",
     "Ungespeicherte Änderungen verwerfen und die ausgewählte Datei öffnen?",

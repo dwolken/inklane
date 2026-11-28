@@ -254,13 +254,14 @@
 #card {
   max-height: calc(100% - 12px);
   min-width: 210px;
-  grid-template-rows: auto auto minmax(40px, 1fr);
+  grid-template-rows: auto auto minmax(60px, 1fr);
 }
 #note-body {
   max-height: none !important;
   min-height: 60px !important;
   height: 100% !important;
   resize: none !important;
+  overflow: auto !important;
 }
 .note-modes {
   display: flex;
@@ -274,16 +275,35 @@
 .note-modes button[aria-pressed="true"] {
   background: #f7deb2;
 }
-#note-resize {
+#card-anchor {
   position: absolute;
-  right: 1px;
-  bottom: 1px;
-  width: 22px;
-  height: 22px;
+  z-index: 4;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  background: #ffe1a4;
+  color: #4d3515;
+  font-size: 13px;
+  font-weight: 700;
   cursor: nwse-resize;
   touch-action: none;
-  padding: 0;
-  color: #916930;
+  box-shadow: 0 1px 6px #18101640;
+}
+#card-anchor::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+#card-anchor:hover,
+#card-anchor:focus-visible {
+  background: #ffd07a;
+}
+#note-body,
+#note-preview {
+  overflow: auto;
+  scrollbar-width: thin;
 }
 #element-library {
   max-width: min(520px, 92vw);

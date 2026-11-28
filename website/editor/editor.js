@@ -38,7 +38,8 @@ const sheet = $("#sheet"),
   viewport = $("#viewport"),
   marks = $("#marks"),
   objects = $("#objects"),
-  card = $("#card");
+  card = $("#card"),
+  cardAnchor = $("#card-anchor");
 const shapeTools = ["rectangle", "ellipse", "diamond", "triangle", "line", "arrow"];
 const toolNames = [
   "select",
@@ -409,6 +410,7 @@ function duplicateSelected() {
   }
   if (!change(sel.group, page()[sel.group].length, null, copy)) return;
   selected = copy.id;
+  selectionIds.clear();
   openNote = copy.isNote ? copy.id : null;
   render();
   viewport.focus({ preventScroll: true });
@@ -994,6 +996,7 @@ function renderCard() {
   const note = find(openNote);
   if (!note) {
     card.hidden = true;
+    cardAnchor.hidden = true;
     return;
   }
   const item = note.obj;
@@ -1002,6 +1005,12 @@ function renderCard() {
       .items.filter((o) => o.isNote)
       .findIndex((o) => o.id === item.id) + 1;
   $("#badge").textContent = n;
+  cardAnchor.textContent = n;
+  cardAnchor.setAttribute(
+    "aria-label",
+    (item.title || t("nativeNote") + " " + n) + " — " + t("dragToResize"),
+  );
+  cardAnchor.title = cardAnchor.getAttribute("aria-label");
   $("#note-title").placeholder = t("nativeNote") + " " + n;
   if (draft?.id !== item.id) {
     $("#note-title").value = item.title;
@@ -1020,6 +1029,29 @@ function renderCard() {
   textStyle($("#note-preview"), item);
   renderText($("#note-preview"), item);
   positionCard();
+  positionCardAnchor();
+}
+function positionCardAnchor() {
+  const note = find(openNote)?.obj;
+  if (!note) {
+    cardAnchor.hidden = true;
+    return;
+  }
+  const rect = sheet.getBoundingClientRect(),
+    view = viewport.getBoundingClientRect(),
+    x = rect.left + note.x * zoom,
+    y = rect.top + note.y * zoom;
+  const inView =
+    x + 27 >= view.left &&
+    x <= view.right &&
+    y + 27 >= view.top &&
+    y <= view.bottom;
+  cardAnchor.hidden = !inView;
+  if (!inView) return;
+  // The handle tracks its marker exactly so dragging and scrolling stay connected.
+  const outer = $("#work").getBoundingClientRect();
+  cardAnchor.style.left = x - outer.left + "px";
+  cardAnchor.style.top = y - outer.top + "px";
 }
 function positionCard() {
   if (card.hidden || !openNote) return;
@@ -1093,6 +1125,7 @@ function positionCard() {
   );
   card.style.left = left - outer.left + "px";
   card.style.top = top - outer.top + "px";
+  positionCardAnchor();
 }
 for (const field of [$("#note-title"), $("#note-body")]) {
   field.onfocus = () => {
@@ -3044,46 +3077,60 @@ $("#note-edit").onclick = () => {
   renderCard();
   $("#note-body").focus();
 };
-$("#note-resize").onpointerdown = (e) => {
-  if (!openNote || busy) return;
+// The anchored handle sits on the open note's marker: drag it to resize the
+// remark, click it to select. Long remarks scroll inside the fixed-size card.
+cardAnchor.onpointerdown = (e) => {
+  if (busy || !openNote || (e.button !== 0 && e.button !== 1)) return;
   e.preventDefault();
   flush();
-  const item = find(openNote).obj;
-  const start = {
-    x: e.clientX,
-    y: e.clientY,
-    width: card.offsetWidth,
-    height: card.offsetHeight,
-  };
-  const button = e.currentTarget;
+  const noteId = openNote,
+    button = e.currentTarget,
+    start = {
+      x: e.clientX,
+      y: e.clientY,
+      width: card.offsetWidth,
+      height: card.offsetHeight,
+    };
+  let moved = false;
   button.setPointerCapture(e.pointerId);
   button.onpointermove = (event) => {
+    const dx = event.clientX - start.x,
+      dy = event.clientY - start.y;
+    moved ||= Math.hypot(dx, dy) > 3;
+    if (!moved) return;
     card.style.width =
-      Math.max(
-        210,
-        Math.min(
-          viewport.clientWidth - 12,
-          start.width + event.clientX - start.x,
-        ),
-      ) + "px";
+      Math.max(210, Math.min(viewport.clientWidth - 12, start.width + dx)) +
+      "px";
     card.style.height =
-      Math.max(
-        150,
-        Math.min(
-          viewport.clientHeight - 12,
-          start.height + event.clientY - start.y,
-        ),
-      ) + "px";
+      Math.max(150, Math.min(viewport.clientHeight - 12, start.height + dy)) +
+      "px";
     positionCard();
   };
-  button.onpointerup = () => {
+  const finish = (event, commit) => {
     button.onpointermove = null;
-    applyProperties({ width: card.offsetWidth, height: card.offsetHeight });
+    button.onpointerup = null;
+    button.onpointercancel = null;
+    if (button.hasPointerCapture(event.pointerId))
+      button.releasePointerCapture(event.pointerId);
+    if (!moved) return;
+    const found = find(noteId);
+    if (commit && found)
+      change(found.group, found.index, found.obj, {
+        ...found.obj,
+        width: card.offsetWidth,
+        height: card.offsetHeight,
+      });
+    render();
   };
-  button.onpointercancel = () => {
-    button.onpointermove = null;
-    renderCard();
-  };
+  button.onpointerup = (event) => finish(event, true);
+  button.onpointercancel = (event) => finish(event, false);
+};
+// Resizing keeps the note selected so its properties stay reachable.
+cardAnchor.onclick = () => {
+  if (busy || !openNote) return;
+  selected = openNote;
+  selectionIds.clear();
+  render();
 };
 properties = setupProperties({
   active: () => Boolean(data),

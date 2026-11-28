@@ -126,6 +126,7 @@
           </div>
         </div>
       </section>
+      <button id="card-anchor" hidden></button>
       <aside id="card" hidden>
         <div class="card-head">
           <span id="badge"></span
@@ -134,7 +135,7 @@
             maxlength="200"
             data-label="title"
             autocomplete="off"
-          /><button id="close-card" data-label="collapse" class="icon">
+          /><button id="close-card" data-label="collapseCard" class="icon">
             ⌃
           </button>
         </div>
@@ -147,7 +148,6 @@
           ></button>
         </div>
         <div id="note-preview" hidden></div>
-        <button id="note-resize" data-label="resize">◢</button>
         <textarea
           id="note-body"
           maxlength="1000000"

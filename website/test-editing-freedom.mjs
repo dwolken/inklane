@@ -237,10 +237,14 @@ export async function verifyEditingFreedom(browser, base, output) {
       "Explanation",
     );
     assert.equal(await page.locator("#note-preview .katex").count(), 1);
-    const resize = await page.locator("#note-resize").boundingBox();
-    await page.mouse.move(resize.x + 8, resize.y + 8);
+    const anchor = await page.locator("#card-anchor").boundingBox();
+    await page.mouse.move(anchor.x + anchor.width / 2, anchor.y + anchor.height / 2);
     await page.mouse.down();
-    await page.mouse.move(resize.x + 78, resize.y + 80, { steps: 5 });
+    await page.mouse.move(
+      anchor.x + anchor.width / 2 + 160,
+      anchor.y + anchor.height / 2 + 120,
+      { steps: 5 },
+    );
     await page.mouse.up();
     await page.locator("#more summary").click();
     await click("whole-page");
