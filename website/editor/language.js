@@ -280,6 +280,8 @@ const labels = {
   surface: ["Document and annotations", "Dokument mit Anmerkungen"],
   select: ["Select", "Auswahl"],
   pen: ["Pen", "Stift"],
+  highlighter: ["Highlighter", "Textmarker"],
+  eraser: ["Eraser", "Radierer"],
   text: ["Text", "Text"],
   note: ["Note", "Notiz"],
   pan: ["Pan", "Hand"],

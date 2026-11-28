@@ -483,6 +483,11 @@ try {
       const footerFits = () => screen.locator("footer").evaluate(el => el.scrollWidth <= el.clientWidth);
       assert.ok(await footerFits(), "Object actions and zoom must fit the phone footer.");
       assert.equal(await screen.getByRole("button",{name:language === "de" ? "Duplizieren" : "Duplicate",exact:true}).count(),1);
+      for (const [tool,label] of language === "de"
+        ? [["highlighter","Textmarker"],["eraser","Radierer"]]
+        : [["highlighter","Highlighter"],["eraser","Eraser"]])
+        assert.equal((await screen.locator(`button[data-tool=${tool}]`).textContent()).trim(), label,
+          "Every tool button must carry its translated label, not the raw key.");
       await screen.screenshot({path:resolve(output,"phone-remark-" + language + "-" + width + ".png")});
       await screen.locator("#close-card").click();
       if (width === 390 && language === "en") {
